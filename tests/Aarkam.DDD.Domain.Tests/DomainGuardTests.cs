@@ -2,7 +2,7 @@ using Xunit;
 
 namespace Aarkam.DDD.Domain.Tests;
 
-public class DomainGuardTests
+public class GuardIntegrationTests
 {
     private sealed class CustomTestException : Exception
     {
@@ -31,7 +31,7 @@ public class DomainGuardTests
     public void Against_WhenAssertionIsTrue_ThrowsDomainInvalidOperationException()
     {
         var ex = Assert.Throws<DomainInvalidOperationException>(() =>
-            DomainGuard.Against(true, "Operation was invalid."));
+            Guard.Against(true, "Operation was invalid."));
 
         Assert.Equal("Operation was invalid.", ex.Message);
         Assert.Equal("ERR_GUARD_VIOLATION", ex.ErrorCode);
@@ -42,7 +42,7 @@ public class DomainGuardTests
     public void Against_WhenAssertionIsFalse_DoesNotThrow()
     {
         var exception = Record.Exception(() =>
-            DomainGuard.Against(false, "Should not throw."));
+            Guard.Against(false, "Should not throw."));
 
         Assert.Null(exception);
     }
@@ -54,7 +54,7 @@ public class DomainGuardTests
     public void Against_WithCustomErrorCodeAndSeverity_PropagatesCorrectly(string errorCode, ExceptionSeverity severity)
     {
         var ex = Assert.Throws<DomainInvalidOperationException>(() =>
-            DomainGuard.Against(true, "Custom guard message.", errorCode, severity));
+            Guard.Against(true, "Custom guard message.", errorCode, severity));
 
         Assert.Equal("Custom guard message.", ex.Message);
         Assert.Equal(errorCode, ex.ErrorCode);
@@ -69,7 +69,7 @@ public class DomainGuardTests
     public void AgainstGeneric_WhenAssertionIsTrue_ThrowsSpecifiedExceptionType()
     {
         var ex = Assert.Throws<CustomTestException>(() =>
-            DomainGuard.Against<CustomTestException>(true, "Custom exception triggered."));
+            Guard.Against(true, static () => new CustomTestException("Custom exception triggered.")));
 
         Assert.Equal("Custom exception triggered.", ex.Message);
     }
@@ -78,7 +78,7 @@ public class DomainGuardTests
     public void AgainstGeneric_WhenAssertionIsFalse_DoesNotThrow()
     {
         var exception = Record.Exception(() =>
-            DomainGuard.Against<CustomTestException>(false, "Should not throw."));
+            Guard.Against(false, static () => new CustomTestException("Should not throw.")));
 
         Assert.Null(exception);
     }
@@ -87,7 +87,7 @@ public class DomainGuardTests
     public void AgainstGeneric_WithDomainNotFoundException_ThrowsCorrectType()
     {
         var ex = Assert.Throws<EntityNotFoundException>(() =>
-            DomainGuard.Against<EntityNotFoundException>(true, "Item not found."));
+            Guard.Against(true, static () => new EntityNotFoundException("Item not found.")));
 
         Assert.Equal("Item not found.", ex.Message);
     }
@@ -96,7 +96,7 @@ public class DomainGuardTests
     public void AgainstGeneric_WithDomainConflictException_ThrowsCorrectType()
     {
         var ex = Assert.Throws<DomainConflictException>(() =>
-            DomainGuard.Against<DomainConflictException>(true, "Conflict detected."));
+            Guard.Against(true, static () => new DomainConflictException("Conflict detected.")));
 
         Assert.Equal("Conflict detected.", ex.Message);
     }
@@ -105,7 +105,7 @@ public class DomainGuardTests
     public void AgainstGeneric_WithArgumentException_ThrowsCorrectType()
     {
         var ex = Assert.Throws<ArgumentException>(() =>
-            DomainGuard.Against<ArgumentException>(true, "Invalid argument."));
+            Guard.Against(true, static () => new ArgumentException("Invalid argument.")));
 
         Assert.Equal("Invalid argument.", ex.Message);
     }
@@ -120,7 +120,7 @@ public class DomainGuardTests
         object? nullObj = null;
 
         var ex = Assert.Throws<ArgumentNullException>(() =>
-            DomainGuard.AgainstNull(nullObj, "targetParameter"));
+            Guard.AgainstNull(nullObj, "targetParameter"));
 
         Assert.Equal("targetParameter", ex.ParamName);
         Assert.Contains("targetParameter", ex.Message);
@@ -133,24 +133,24 @@ public class DomainGuardTests
     public void AgainstNull_WhenValueIsNotNull_DoesNotThrow(object validValue)
     {
         var exception = Record.Exception(() =>
-            DomainGuard.AgainstNull(validValue, "param"));
+            Guard.AgainstNull(validValue, "param"));
 
         Assert.Null(exception);
     }
 
     #endregion
 
-    #region AgainstNullOrEmpty
+    #region AgainstNullOrWhiteSpace
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("   \t  \r\n  ")]
-    public void AgainstNullOrEmpty_WhenValueIsNullOrWhitespace_ThrowsArgumentException(string? invalidString)
+    public void AgainstNullOrWhiteSpace_WhenValueIsNullOrWhitespace_ThrowsArgumentException(string? invalidString)
     {
-        var ex = Assert.Throws<ArgumentException>(() =>
-            DomainGuard.AgainstNullOrEmpty(invalidString, "stringParam"));
+        var ex = Assert.ThrowsAny<ArgumentException>(() =>
+            Guard.AgainstNullOrWhiteSpace(invalidString, "stringParam"));
 
         Assert.Equal("stringParam", ex.ParamName);
     }
@@ -159,10 +159,10 @@ public class DomainGuardTests
     [InlineData("a")]
     [InlineData("Valid text content")]
     [InlineData("  leading and trailing  ")]
-    public void AgainstNullOrEmpty_WhenValueHasContent_DoesNotThrow(string validString)
+    public void AgainstNullOrWhiteSpace_WhenValueHasContent_DoesNotThrow(string validString)
     {
         var exception = Record.Exception(() =>
-            DomainGuard.AgainstNullOrEmpty(validString, "stringParam"));
+            Guard.AgainstNullOrWhiteSpace(validString, "stringParam"));
 
         Assert.Null(exception);
     }
@@ -176,10 +176,10 @@ public class DomainGuardTests
     [InlineData(-100)]
     [InlineData(-999999999999L)]
     [InlineData(long.MinValue)]
-    public void AgainstNegative_WhenValueIsNegative_ThrowsArgumentException(long negativeValue)
+    public void AgainstNegative_WhenValueIsNegative_ThrowsArgumentOutOfRangeException(long negativeValue)
     {
-        var ex = Assert.Throws<ArgumentException>(() =>
-            DomainGuard.AgainstNegative(negativeValue, "amount"));
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Guard.AgainstNegative(negativeValue, "amount"));
 
         Assert.Equal("amount", ex.ParamName);
     }
@@ -192,7 +192,7 @@ public class DomainGuardTests
     public void AgainstNegative_WhenValueIsZeroOrPositive_DoesNotThrow(long nonNegativeValue)
     {
         var exception = Record.Exception(() =>
-            DomainGuard.AgainstNegative(nonNegativeValue, "amount"));
+            Guard.AgainstNegative(nonNegativeValue, "amount"));
 
         Assert.Null(exception);
     }
@@ -206,10 +206,10 @@ public class DomainGuardTests
     [InlineData(-1)]
     [InlineData(-500)]
     [InlineData(long.MinValue)]
-    public void AgainstNegativeOrZero_WhenValueIsZeroOrNegative_ThrowsArgumentException(long invalidValue)
+    public void AgainstNegativeOrZero_WhenValueIsZeroOrNegative_ThrowsArgumentOutOfRangeException(long invalidValue)
     {
-        var ex = Assert.Throws<ArgumentException>(() =>
-            DomainGuard.AgainstNegativeOrZero(invalidValue, "positiveOnlyParam"));
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Guard.AgainstNegativeOrZero(invalidValue, "positiveOnlyParam"));
 
         Assert.Equal("positiveOnlyParam", ex.ParamName);
     }
@@ -222,7 +222,7 @@ public class DomainGuardTests
     public void AgainstNegativeOrZero_WhenValueIsStrictlyPositive_DoesNotThrow(long positiveValue)
     {
         var exception = Record.Exception(() =>
-            DomainGuard.AgainstNegativeOrZero(positiveValue, "positiveOnlyParam"));
+            Guard.AgainstNegativeOrZero(positiveValue, "positiveOnlyParam"));
 
         Assert.Null(exception);
     }
@@ -241,7 +241,7 @@ public class DomainGuardTests
     public void AgainstOutOfRange_WhenValueIsOutsideRange_ThrowsArgumentOutOfRangeException(int value, int min, int max)
     {
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            DomainGuard.AgainstOutOfRange(value, min, max, "rangeParam"));
+            Guard.AgainstOutOfRange(value, min, max, "rangeParam"));
 
         Assert.Equal("rangeParam", ex.ParamName);
         Assert.Equal(value, (int)ex.ActualValue!);
@@ -257,7 +257,7 @@ public class DomainGuardTests
     public void AgainstOutOfRange_WhenValueIsWithinRangeInclusive_DoesNotThrow(int value, int min, int max)
     {
         var exception = Record.Exception(() =>
-            DomainGuard.AgainstOutOfRange(value, min, max, "rangeParam"));
+            Guard.AgainstOutOfRange(value, min, max, "rangeParam"));
 
         Assert.Null(exception);
     }
@@ -272,7 +272,7 @@ public class DomainGuardTests
         var rule = new AlwaysBrokenRule();
 
         var ex = Assert.Throws<BusinessRuleValidationException>(() =>
-            DomainGuard.CheckRule(rule));
+            Guard.CheckRule(rule));
 
         Assert.Same(rule, ex.BrokenRule);
         Assert.Equal("Invariant broken rule test message.", ex.Message);
@@ -286,7 +286,7 @@ public class DomainGuardTests
         var rule = new AlwaysValidRule();
 
         var exception = Record.Exception(() =>
-            DomainGuard.CheckRule(rule));
+            Guard.CheckRule(rule));
 
         Assert.Null(exception);
     }

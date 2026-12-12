@@ -1,0 +1,13 @@
+root = false
+
+[*]
+indent_style = space
+
+[*.xml]
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+# Every public type lives in the single Aarkam.Exceptions namespace on purpose (one using for consumers);
+# folders only group files, so the folder/namespace match rule is off.
+dotnet_diagnostic.IDE0130.severity = none

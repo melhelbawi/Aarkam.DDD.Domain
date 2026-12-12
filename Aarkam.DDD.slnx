@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Aarkam.DDD.Domain/Aarkam.DDD.Domain.csproj" />
+    <Project Path="src/Aarkam.Exceptions/Aarkam.Exceptions.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Aarkam.DDD.Domain.Tests/Aarkam.DDD.Domain.Tests.csproj" />
+    <Project Path="tests/Aarkam.Exceptions.Tests/Aarkam.Exceptions.Tests.csproj" />
+    <Project Path="tests/Aarkam.Exceptions.AotSmoke/Aarkam.Exceptions.AotSmoke.csproj" />
   </Folder>
 </Solution>

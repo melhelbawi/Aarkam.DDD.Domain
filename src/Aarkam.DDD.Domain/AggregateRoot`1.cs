@@ -1,4 +1,5 @@
 using Aarkam.DDD.Domain.Entities;
+using Aarkam.Exceptions;
 
 namespace Aarkam.DDD.Domain;
 
@@ -221,7 +222,7 @@ public abstract class AggregateRoot<TKey> : Entity<TKey>, IAggregateRoot<TKey>
     /// <param name="rule">The target business policy or constraint specification to evaluate.</param>
     protected void CheckRule(IBusinessRule rule)
     {
-        BusinessRuleValidationException.Check(rule);
+        Guard.CheckRule(rule);
     }
 
     public virtual ICreationAuditableEntity SetCreation(string creatorId)

@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- netstandard2.1 keeps reach (default interface members need it); net8.0/net10.0 get AOT analysis and BCL fast paths. -->
+    <TargetFrameworks>netstandard2.1;net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Aarkam.Exceptions</RootNamespace>
+
+    <!-- Quality gates -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' or '$(GITHUB_ACTIONS)' == 'true' or '$(TF_BUILD)' == 'true'">true</ContinuousIntegrationBuild>
+
+    <!-- Package -->
+    <IsPackable>true</IsPackable>
+    <PackageId>Aarkam.Exceptions</PackageId>
+    <Title>Aarkam.Exceptions</Title>
+    <Version>1.0.1</Version>
+    <Authors>Eng. Mohamed ElHelbawi, Aarkam Team</Authors>
+    <Company>Aarkam</Company>
+    <Description>Structured exceptions for .NET: one AarkamException root with a machine-readable ErrorCode, a Severity, a transport-agnostic ErrorKind and contextual Details, plus domain exceptions, business rules and allocation-free guard clauses. Native AOT and trimming compatible.</Description>
+    <PackageTags>exceptions;error-handling;structured-errors;error-code;severity;problem-details;guard-clauses;business-rules;ddd;domain-driven-design;clean-architecture;aot;aarkam</PackageTags>
+    <PackageProjectUrl>https://aarkam.io/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/melhelbawi/Aarkam.Exceptions</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Copyright>Copyright © 2026 Aarkam (https://aarkam.io/) and Mohamed Elhelbawi (https://github.com/melhelbawi).</Copyright>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- After the first nuget.org release, uncomment so any breaking change fails the build: -->
+    <!-- <PackageValidationBaselineVersion>1.0.1</PackageValidationBaselineVersion> -->
+
+    <!-- Source Link and symbols -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- Local feed for sibling packages: Release builds on a machine that has C:\Nuget drop the .nupkg there. CI should run `dotnet pack -o <dir>` instead. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(ContinuousIntegrationBuild)' != 'true' and Exists('C:\Nuget')">
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <PackageOutputPath>C:\Nuget</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Condition="Exists('..\..\LICENSE')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aarkam.Exceptions.Tests" />
+  </ItemGroup>
+
+</Project>

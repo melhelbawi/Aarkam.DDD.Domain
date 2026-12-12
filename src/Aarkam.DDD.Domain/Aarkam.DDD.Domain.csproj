@@ -66,4 +66,8 @@
 		<PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <PackageReference Include="Aarkam.Exceptions" Version="1.0.1" />
+	</ItemGroup>
+
 </Project>

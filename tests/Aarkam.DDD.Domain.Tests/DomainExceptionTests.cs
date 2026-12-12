@@ -12,7 +12,7 @@ public class DomainExceptionTests
         public CustomTestException(string message, Exception innerException)
             : base(message, innerException) { }
         public CustomTestException(string message, string errorCode, Exception innerException, ExceptionSeverity severity)
-            : base(message, errorCode, innerException, severity) { }
+            : base(message, errorCode, severity, innerException) { }
     }
 
     private sealed class BrokenRuleMock : IBusinessRule
@@ -27,6 +27,7 @@ public class DomainExceptionTests
     {
         public bool IsBroken() => true;
         public string Message => "Default rule broken.";
+        public string ErrorCode => "ERR_DEFAULT_RULE";
     }
 
     [Fact]
@@ -101,13 +102,13 @@ public class DomainExceptionTests
     }
 
     [Fact]
-    public void BusinessRuleValidationException_DefaultRule_DerivesClassnameAndErrorSeverity()
+    public void BusinessRuleValidationException_DefaultSeverity_IsError()
     {
         var rule = new DefaultRuleMock();
         var ex = new BusinessRuleValidationException(rule);
 
         Assert.Equal(rule.Message, ex.Message);
-        Assert.Equal(nameof(DefaultRuleMock), ex.ErrorCode);
+        Assert.Equal("ERR_DEFAULT_RULE", ex.ErrorCode);
         Assert.Equal(ExceptionSeverity.Error, ex.Severity);
     }
 
@@ -189,7 +190,7 @@ public class DomainExceptionTests
     {
         var ex = new DomainEventIsNullException();
 
-        Assert.Equal("The dispatched domain event instance reference cannot be null.", ex.Message);
+        Assert.Equal("A domain event cannot be null.", ex.Message);
         Assert.Equal("ERR_DOMAIN_EVENT_NULL", ex.ErrorCode);
         Assert.Equal(ExceptionSeverity.Critical, ex.Severity);
     }

@@ -86,6 +86,7 @@ public class AggregateRootTests
     {
         public bool IsBroken() => false;
         public string Message => string.Empty;
+        public string ErrorCode => "ERR_ORDER_VALID";
     }
 
     [Fact]
